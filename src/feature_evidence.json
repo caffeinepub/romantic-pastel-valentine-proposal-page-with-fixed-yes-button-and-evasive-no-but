@@ -2,8 +2,8 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-fix-the-evasive-no-button-positioning-so-it-is-always-visible-within-the-screen-and-does-not-end-up-off-screen-due-to-a-mismatch-between-the-element-used-for-measuring-clamping-and-the-element-used-as-the-css-positioning-context",
-      "featureTitle": "Fix the evasive \"No\" button positioning so it is always visible within the screen and does not end up off-screen due to a mismatch between the element used for measuring/clamping and the element used as the CSS positioning context.",
+      "featureId": "feature-fix-the-evasive-no-button-so-it-always-renders-visibly-no-deadlock-between-first-render-and-initial-measurement-the-button-must-be-present-in-the-dom-on-first-render-so-it-can-be-measured-and-it-must-become-visible-with-a-valid-initial-position-without-requiring-any-user-interaction",
+      "featureTitle": "Fix the evasive \"NO\" button so it always renders visibly (no deadlock between first render and initial measurement). The button must be present in the DOM on first render so it can be measured, and it must become visible with a valid initial position without requiring any user interaction.",
       "files": [
         "frontend/src/App.tsx"
       ],
@@ -20,11 +20,10 @@
       "confidence": "high"
     },
     {
-      "featureId": "feature-ensure-resize-orientation-changes-cannot-cause-the-no-button-to-disappear-by-re-clamping-against-the-correct-bounds-and-correcting-the-current-position-if-it-becomes-invalid",
-      "featureTitle": "Ensure resize/orientation changes cannot cause the \"No\" button to disappear by re-clamping against the correct bounds and correcting the current position if it becomes invalid.",
+      "featureId": "feature-restrict-the-evasive-no-button-movement-to-a-centered-zone-of-the-screen-a-fixed-region-centered-in-the-viewport-and-ensure-all-random-positions-and-clamping-are-computed-against-that-zone-rather-than-the-current-buttons-row-container-the-no-button-must-move-around-within-that-central-zone-only",
+      "featureTitle": "Restrict the evasive \"NO\" button movement to a centered zone of the screen (a fixed region centered in the viewport), and ensure all random positions and clamping are computed against that zone rather than the current buttons row/container. The \"NO\" button must move around within that central zone only.",
       "files": [
-        "frontend/src/App.tsx",
-        "frontend/src/lib/evasiveNoButton.ts"
+        "frontend/src/App.tsx"
       ],
       "components": [
         "core-infrastructure@1.0.2",
@@ -35,6 +34,42 @@
       ],
       "testIds": [
         "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-make-the-evasive-no-button-unclickable-user-clicks-taps-on-the-no-button-must-not-trigger-any-click-action-no-navigation-no-selection-no-focus-based-activation-the-evasive-behavior-should-still-work-i-e-the-button-can-still-move-away-based-on-pointer-proximity-but-the-user-must-not-be-able-to-successfully-click-it",
+      "featureTitle": "Make the evasive \"NO\" button unclickable: user clicks/taps on the \"NO\" button must not trigger any click action (no navigation, no selection, no focus-based activation). The evasive behavior should still work (i.e., the button can still move away based on pointer proximity), but the user must not be able to successfully click it.",
+      "files": [
+        "frontend/src/App.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-ensure-user-facing-text-for-the-no-button-is-consistently-displayed-in-english-and-matches-the-requested-label-casing-no",
+      "featureTitle": "Ensure user-facing text for the \"NO\" button is consistently displayed in English and matches the requested label casing (\"NO\").",
+      "files": [
+        "frontend/src/App.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
       ],
       "confidence": "high"
     }

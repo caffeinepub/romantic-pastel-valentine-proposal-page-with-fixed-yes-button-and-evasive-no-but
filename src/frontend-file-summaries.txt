@@ -1,7 +1,7 @@
 {
   "frontend/src/lib/utils.ts": "Utility function for merging Tailwind CSS classes using clsx and tailwind-merge.",
   "frontend/src/components/ui/button.tsx": "Shadcn/ui Button component with multiple variants (default, destructive, outline, secondary, ghost, link) and sizes using class-variance-authority.",
-  "frontend/src/App.tsx": "Main Valentine's proposal page with a prominent question, a fixed \"YES!!!!\" button, and an evasive \"no\" button that moves away when the cursor approaches while staying fully within the buttons container bounds using measured dimensions, clamping logic, and useLayoutEffect for immediate visible positioning on initial render.",
+  "frontend/src/App.tsx": "Valentine's proposal page with a prominent question, a fixed \"YES!!!!\" button, and an evasive \"NO\" button that is always rendered, constrained to a centered movement zone, moves away when pointer approaches (desktop/touch), and is unclickable via pointer-events:none with tabIndex management.",
   "frontend/index.css": "Global styles with romantic pastel OKLCH color system (rose, pink, peach tones) for both light and dark modes, plus custom gradient and animation utilities.",
   "frontend/tailwind.config.js": "Tailwind configuration extended with romantic pastel color palette (rose, pink, peach), custom border radius, Inter font family, and animation keyframes.",
   "frontend/src/main.tsx": "Application entry point that sets up React Query and Internet Identity providers, then renders the main App component with correct CSS import path.",

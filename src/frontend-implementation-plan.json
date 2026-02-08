@@ -1,42 +1,73 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Keep evasive 'No' button visible and correctly bounded",
+  "title": "Stabilize evasive NO button rendering, constrain movement to centered zone, and prevent clicks",
   "requirements": [
     {
       "id": "REQ-1",
-      "summary": "Align the \"No\" button measurement/clamping container with its actual CSS positioning context so it stays visible on-screen.",
+      "summary": "Ensure the evasive \"NO\" button is rendered in the DOM on first render and becomes visible with a valid initial position without user interaction.",
       "acceptanceCriteria": [
-        "On initial page load, the \"No\" button is visible without requiring any mouse movement or tapping.",
-        "After any evasive movement (hover proximity, click/tap attempts), the \"No\" button remains fully within the visible screen area.",
-        "The button’s measured/clamped coordinate space matches its actual positioning context (i.e., the same container/viewport basis is used for both measurement and CSS left/top)."
+        "On first page load, a \"NO\" button is visible without moving the mouse or tapping the screen.",
+        "The implementation does not conditionally skip rendering the \"NO\" button in a way that prevents `noButtonRef` from being measurable.",
+        "The initial position is valid (within the allowed movement bounds) and does not place the button off-screen."
       ],
       "file_operations": [
         {
           "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Fix the container mismatch by introducing a dedicated bounds/positioning container ref (e.g., the buttons wrapper), using that same element for: (1) CSS positioning context (relative parent for the absolute \"No\" button) and (2) measureElements + mouse coordinate calculations. Also switch initial positioning to run in a pre-paint effect (useLayoutEffect) so the button never renders at the default off-screen-ish (0,0 with translate) state."
+          "description": "Remove conditional rendering that gates the \"NO\" button behind initialization; render the \"NO\" Button (shadcn-ui Button) immediately so `noButtonRef` can be measured on first layout. Add a safe, visible pre-measure fallback position (e.g., centered within the movement zone) and then use useLayoutEffect to compute and apply a clamped initial position once measurements are available. Verify the component's usage instructions before implementing."
         }
       ]
     },
     {
       "id": "REQ-2",
-      "summary": "Re-clamp and correct the \"No\" button position on resize/orientation changes so it cannot become invalid or disappear.",
+      "summary": "Constrain the evasive \"NO\" button movement to a fixed, centered movement zone in the viewport and base randomization/clamping on that zone.",
       "acceptanceCriteria": [
-        "Rotating a phone (portrait <-> landscape) keeps the \"No\" button visible.",
-        "Resizing the browser window keeps the \"No\" button visible and within bounds.",
-        "If the viewport becomes too small for the current position, the button is moved to a valid visible position rather than remaining off-screen."
+        "The \"NO\" button never leaves the defined central movement zone (including after resize/orientation changes).",
+        "The evasive movement (randomization + clamping) uses the central zone’s dimensions as the positioning context.",
+        "On both mobile and desktop viewport sizes, the zone remains centered and the \"NO\" button stays fully within it (accounting for the button’s width/height and padding)."
       ],
       "file_operations": [
         {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Introduce a dedicated centered movement-zone container (a fixed-size region centered in the viewport) and make it the positioning context for the \"NO\" button (relative zone wrapper with absolutely positioned button). Update all measurement, clamping, and random position generation to use the movement-zone container instead of the buttons row/container, and ensure resize/orientation changes re-clamp against the zone. Continue using the existing shadcn-ui Button for the UI. Verify the component's usage instructions before implementing."
+        },
+        {
           "path": "frontend/src/lib/evasiveNoButton.ts",
           "operation": "modify",
-          "description": "Harden clampPosition to handle degenerate cases where the container is too small for the button + padding (min bounds exceed max bounds). In these cases, return a safe visible position (e.g., container center) consistent with the translate(-50%, -50%) coordinate model."
-        },
+          "description": "Adjust/extend utilities so clamping/randomization can be applied cleanly against the new centered movement-zone dimensions (and not implicitly tied to the current buttons row/container). Keep measurement helpers compatible with measuring the \"NO\" button element and the movement-zone container."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Make the evasive \"NO\" button unclickable while preserving evasive movement for mouse proximity and touch interaction.",
+      "acceptanceCriteria": [
+        "Clicking/tapping directly on the \"NO\" button does not perform any action other than preserving the evasive behavior (if movement is triggered, it is not treated as a successful click).",
+        "Keyboard activation (e.g., Enter/Space if focused) does not activate the \"NO\" button; it should not be focusable if that is the chosen approach.",
+        "The evasive movement still triggers when the pointer approaches the \"NO\" button (desktop) and remains functional on touch devices (e.g., movement on touchstart in the general area, without allowing a successful tap on the button)."
+      ],
+      "file_operations": [
         {
           "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Ensure resize/orientation re-clamping uses the corrected bounds container ref (same as positioning context). When re-clamping yields a different position (or the current position is invalid after bounds change), update state to the corrected visible position so the button cannot remain off-screen after a resize/orientation change."
+          "description": "Prevent successful click/tap/keyboard activation on the \"NO\" button: ensure it cannot be focused (e.g., tabIndex management + blur-on-focus) and suppress activation events (preventDefault/stopPropagation on relevant handlers). If using CSS pointer-event suppression to make it truly unclickable, move touch-triggered evasive behavior to the movement-zone container (e.g., touchstart proximity logic) so touch devices still trigger movement without allowing a successful tap on the button. Continue using the shadcn-ui Button. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Ensure the \"NO\" button label is consistently displayed in English with uppercase casing \"NO\".",
+      "acceptanceCriteria": [
+        "The button label renders as \"NO\" (uppercase) in the UI.",
+        "No other user-facing text introduced by this change is non-English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Update the evasive button label to exactly \"NO\" (uppercase) and ensure any newly added UI text (if any) remains English. Continue using the shadcn-ui Button. Verify the component's usage instructions before implementing."
         }
       ]
     }

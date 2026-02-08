@@ -1,52 +1,87 @@
 {
   "kind": "build_request",
-  "title": "Fix evasive 'No' button not visible on screen",
-  "priority": "high",
+  "title": "Fix NO button visibility and constrain evasive movement to a central zone while preventing clicks",
+  "priority": "normal",
   "requirements": [
     {
       "id": "REQ-1",
-      "text": "Fix the evasive \"No\" button positioning so it is always visible within the screen and does not end up off-screen due to a mismatch between the element used for measuring/clamping and the element used as the CSS positioning context.",
+      "text": "Fix the evasive \"NO\" button so it always renders visibly (no deadlock between first render and initial measurement). The button must be present in the DOM on first render so it can be measured, and it must become visible with a valid initial position without requiring any user interaction.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-1"
+          "msg-user-1"
         ],
         "quotes": [
-          "the no button is not visible in the screen"
+          "still there is no \"NO\" button visible."
         ]
       },
       "acceptanceCriteria": [
-        "On initial page load, the \"No\" button is visible without requiring any mouse movement or tapping.",
-        "After any evasive movement (hover proximity, click/tap attempts), the \"No\" button remains fully within the visible screen area.",
-        "The button’s measured/clamped coordinate space matches its actual positioning context (i.e., the same container/viewport basis is used for both measurement and CSS left/top)."
+        "On first page load, a \"NO\" button is visible without moving the mouse or tapping the screen.",
+        "The implementation does not conditionally skip rendering the \"NO\" button in a way that prevents `noButtonRef` from being measurable.",
+        "The initial position is valid (within the allowed movement bounds) and does not place the button off-screen."
       ]
     },
     {
       "id": "REQ-2",
-      "text": "Ensure resize/orientation changes cannot cause the \"No\" button to disappear by re-clamping against the correct bounds and correcting the current position if it becomes invalid.",
+      "text": "Restrict the evasive \"NO\" button movement to a centered zone of the screen (a fixed region centered in the viewport), and ensure all random positions and clamping are computed against that zone rather than the current buttons row/container. The \"NO\" button must move around within that central zone only.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-1"
+          "msg-user-1"
         ],
         "quotes": [
-          "the no button is not visible in the screen"
+          "It needs to be restricted around the centre of the screen only, but move around in that zone"
         ]
       },
       "acceptanceCriteria": [
-        "Rotating a phone (portrait <-> landscape) keeps the \"No\" button visible.",
-        "Resizing the browser window keeps the \"No\" button visible and within bounds.",
-        "If the viewport becomes too small for the current position, the button is moved to a valid visible position rather than remaining off-screen."
+        "The \"NO\" button never leaves the defined central movement zone (including after resize/orientation changes).",
+        "The evasive movement (randomization + clamping) uses the central zone’s dimensions as the positioning context.",
+        "On both mobile and desktop viewport sizes, the zone remains centered and the \"NO\" button stays fully within it (accounting for the button’s width/height and padding)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Make the evasive \"NO\" button unclickable: user clicks/taps on the \"NO\" button must not trigger any click action (no navigation, no selection, no focus-based activation). The evasive behavior should still work (i.e., the button can still move away based on pointer proximity), but the user must not be able to successfully click it.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "without being able to be clicked"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Clicking/tapping directly on the \"NO\" button does not perform any action other than preserving the evasive behavior (if movement is triggered, it is not treated as a successful click).",
+        "Keyboard activation (e.g., Enter/Space if focused) does not activate the \"NO\" button; it should not be focusable if that is the chosen approach.",
+        "The evasive movement still triggers when the pointer approaches the \"NO\" button (desktop) and remains functional on touch devices (e.g., movement on touchstart in the general area, without allowing a successful tap on the button)."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Ensure user-facing text for the \"NO\" button is consistently displayed in English and matches the requested label casing (\"NO\").",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "no \"NO\" button"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The button label renders as \"NO\" (uppercase) in the UI.",
+        "No other user-facing text introduced by this change is non-English."
       ]
     }
   ],
   "constraints": [
-    "Do not edit files under frontend/src/components/ui (read-only).",
-    "Do not modify immutable hook files listed in SYSTEM_CONTEXT (compose them instead of editing)."
+    "Frontend immutable paths must not be edited: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, and anything under frontend/src/components/ui.",
+    "Backend must remain a single Motoko actor in backend/main.mo; no new backend services."
   ],
   "nonGoals": [
-    "Do not change backend canister logic (no backend changes required).",
-    "Do not add new visual effects (sparkles/hearts/confetti behavior changes) beyond what is required to make the \"No\" button visible and correctly bounded."
+    "Changing the overall app concept, page copy (other than the \"NO\" label casing), or adding new features beyond fixing the \"NO\" button visibility/movement/click behavior.",
+    "Adding backend persistence or any server-side logic for button movement."
   ],
   "imageRequirements": {
     "required": [],

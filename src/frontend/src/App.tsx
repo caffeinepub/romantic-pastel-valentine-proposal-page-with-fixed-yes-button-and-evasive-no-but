@@ -8,19 +8,19 @@ export default function App() {
   const [noButtonPosition, setNoButtonPosition] = useState<Position>({ x: 0, y: 0 });
   const [showConfetti, setShowConfetti] = useState(false);
   const noButtonRef = useRef<HTMLButtonElement>(null);
-  const buttonsContainerRef = useRef<HTMLDivElement>(null);
+  const movementZoneRef = useRef<HTMLDivElement>(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
   // Initialize the "no" button position with clamping - use useLayoutEffect to run before paint
   useLayoutEffect(() => {
-    if (buttonsContainerRef.current && noButtonRef.current && !isInitialized) {
-      const measurements = measureElements(noButtonRef, buttonsContainerRef);
+    if (movementZoneRef.current && noButtonRef.current && !isInitialized) {
+      const measurements = measureElements(noButtonRef, movementZoneRef);
       if (measurements) {
         const { buttonWidth, buttonHeight, containerWidth, containerHeight } = measurements;
         
-        // Start with an offset position from center
-        const initialX = containerWidth / 2 + 120;
-        const initialY = containerHeight / 2 + 80;
+        // Start with an offset position from center of the movement zone
+        const initialX = containerWidth / 2 + 80;
+        const initialY = containerHeight / 2 + 40;
         
         // Clamp to ensure it's within bounds
         const clampedPosition = clampPosition(
@@ -30,7 +30,7 @@ export default function App() {
           buttonHeight,
           containerWidth,
           containerHeight,
-          10
+          20
         );
         
         setNoButtonPosition(clampedPosition);
@@ -41,7 +41,7 @@ export default function App() {
 
   // Move the "no" button to a new random position within bounds
   const moveNoButton = useCallback(() => {
-    const measurements = measureElements(noButtonRef, buttonsContainerRef);
+    const measurements = measureElements(noButtonRef, movementZoneRef);
     if (!measurements) return;
 
     const { buttonWidth, buttonHeight, containerWidth, containerHeight } = measurements;
@@ -51,7 +51,7 @@ export default function App() {
       buttonHeight,
       containerWidth,
       containerHeight,
-      10
+      20
     );
 
     setNoButtonPosition(newPosition);
@@ -59,7 +59,7 @@ export default function App() {
 
   // Re-clamp current position when window resizes
   const reclampPosition = useCallback(() => {
-    const measurements = measureElements(noButtonRef, buttonsContainerRef);
+    const measurements = measureElements(noButtonRef, movementZoneRef);
     if (!measurements) return;
 
     const { buttonWidth, buttonHeight, containerWidth, containerHeight } = measurements;
@@ -72,7 +72,7 @@ export default function App() {
       buttonHeight,
       containerWidth,
       containerHeight,
-      10
+      20
     );
 
     // Only update if position changed
@@ -87,18 +87,18 @@ export default function App() {
   // Handle mouse movement to detect proximity to button
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
-      if (!noButtonRef.current || !buttonsContainerRef.current) return;
+      if (!noButtonRef.current || !movementZoneRef.current) return;
 
       const button = noButtonRef.current.getBoundingClientRect();
-      const container = buttonsContainerRef.current.getBoundingClientRect();
+      const zone = movementZoneRef.current.getBoundingClientRect();
 
-      // Calculate mouse position relative to container
-      const mouseX = e.clientX - container.left;
-      const mouseY = e.clientY - container.top;
+      // Calculate mouse position relative to zone
+      const mouseX = e.clientX - zone.left;
+      const mouseY = e.clientY - zone.top;
 
       // Calculate distance from mouse to button center
-      const buttonCenterX = button.left - container.left + button.width / 2;
-      const buttonCenterY = button.top - container.top + button.height / 2;
+      const buttonCenterX = button.left - zone.left + button.width / 2;
+      const buttonCenterY = button.top - zone.top + button.height / 2;
 
       const distance = Math.sqrt(
         Math.pow(mouseX - buttonCenterX, 2) + Math.pow(mouseY - buttonCenterY, 2)
@@ -112,21 +112,41 @@ export default function App() {
     [moveNoButton]
   );
 
+  // Handle touch movement to detect proximity to button
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      if (!noButtonRef.current || !movementZoneRef.current || e.touches.length === 0) return;
+
+      const touch = e.touches[0];
+      const button = noButtonRef.current.getBoundingClientRect();
+      const zone = movementZoneRef.current.getBoundingClientRect();
+
+      // Calculate touch position relative to zone
+      const touchX = touch.clientX - zone.left;
+      const touchY = touch.clientY - zone.top;
+
+      // Calculate distance from touch to button center
+      const buttonCenterX = button.left - zone.left + button.width / 2;
+      const buttonCenterY = button.top - zone.top + button.height / 2;
+
+      const distance = Math.sqrt(
+        Math.pow(touchX - buttonCenterX, 2) + Math.pow(touchY - buttonCenterY, 2)
+      );
+
+      // If touch is within 100px of the button, move it
+      if (distance < 100) {
+        moveNoButton();
+      }
+    },
+    [moveNoButton]
+  );
+
   const handleYesClick = () => {
     setShowConfetti(true);
   };
 
-  const handleNoButtonInteraction = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    moveNoButton();
-  };
-
   return (
-    <div
-      className="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-rose-100 via-pink-50 to-peach-100"
-      onMouseMove={handleMouseMove}
-    >
+    <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-rose-100 via-pink-50 to-peach-100">
       {/* Decorative hearts background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <Heart className="absolute top-10 left-10 w-8 h-8 text-rose-300/30 animate-pulse" />
@@ -145,41 +165,47 @@ export default function App() {
             Will you be my valentine pumpkin?
           </h1>
 
-          {/* Buttons container - now serves as positioning context for the "no" button */}
-          <div 
-            ref={buttonsContainerRef}
-            className="relative flex items-center justify-center gap-8 min-h-[120px]"
-          >
+          {/* Buttons area with centered movement zone */}
+          <div className="relative flex items-center justify-center min-h-[400px]">
             {/* YES button - fixed position */}
             <Button
               onClick={handleYesClick}
               size="lg"
-              className="text-xl px-12 py-6 h-auto bg-rose-500 hover:bg-rose-600 text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+              className="text-xl px-12 py-6 h-auto bg-rose-500 hover:bg-rose-600 text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 z-20"
             >
               YES!!!!
             </Button>
 
-            {/* NO button - evasive, absolutely positioned within buttonsContainerRef */}
-            {isInitialized && (
+            {/* Movement zone - centered container for the NO button */}
+            <div
+              ref={movementZoneRef}
+              onMouseMove={handleMouseMove}
+              onTouchMove={handleTouchMove}
+              className="absolute inset-0 max-w-[600px] max-h-[400px] mx-auto my-auto"
+              style={{
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+              }}
+            >
+              {/* NO button - evasive, absolutely positioned within movement zone, unclickable */}
               <Button
                 ref={noButtonRef}
-                onMouseDown={handleNoButtonInteraction}
-                onTouchStart={handleNoButtonInteraction}
-                onClick={handleNoButtonInteraction}
-                onMouseEnter={moveNoButton}
                 size="lg"
                 variant="outline"
-                className="absolute text-lg px-8 py-6 h-auto border-2 border-rose-300 text-rose-400 hover:bg-rose-50 shadow-md transition-none cursor-pointer"
+                tabIndex={-1}
+                onFocus={(e) => e.currentTarget.blur()}
+                className="absolute text-lg px-8 py-6 h-auto border-2 border-rose-300 text-rose-400 hover:bg-rose-50 shadow-md transition-none pointer-events-none select-none"
                 style={{
-                  left: `${noButtonPosition.x}px`,
-                  top: `${noButtonPosition.y}px`,
+                  left: isInitialized ? `${noButtonPosition.x}px` : '50%',
+                  top: isInitialized ? `${noButtonPosition.y}px` : '50%',
                   transform: 'translate(-50%, -50%)',
                   transition: 'left 0.3s ease-out, top 0.3s ease-out',
                 }}
               >
-                no
+                NO
               </Button>
-            )}
+            </div>
           </div>
         </div>
       </main>

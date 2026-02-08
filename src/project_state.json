@@ -1,34 +1,55 @@
 {
   "schemaVersion": "1.0.0",
   "projectStateVersion": 3,
-  "summary": "New project",
-  "architectural_notes": [
-    "Constrain the moving \"No\" button to remain fully within the viewport/container so it stays visible (account for button width/height and responsive resizing)."
-  ],
+  "summary": "Project includes a UI with a \"NO\" button that must be visible and exhibit specific movement/click behavior within a central screen zone.",
+  "architectural_notes": [],
   "known_issues": [
-    "\"No\" button can move off-screen / become not visible."
+    "\"NO\" button is not currently visible on screen"
   ],
   "isFixRequest": true,
   "existing_features": [
     {
-      "id": "feature-fix-the-evasive-no-button-positioning-so-it-is-always-visible-within-the-screen-and-does-not-end-up-off-screen-due-to-a-mismatch-between-the-element-used-for-measuring-clamping-and-the-element-used-as-the-css-positioning-context",
-      "title": "Fix the evasive \"No\" button positioning so it is always visible within the screen and does not end up off-screen due to a mismatch between the element used for measuring/clamping and the element used as the CSS positioning context.",
+      "id": "feature-fix-the-evasive-no-button-so-it-always-renders-visibly-no-deadlock-between-first-render-and-initial-measurement-the-button-must-be-present-in-the-dom-on-first-render-so-it-can-be-measured-and-it-must-become-visible-with-a-valid-initial-position-without-requiring-any-user-interaction",
+      "title": "Fix the evasive \"NO\" button so it always renders visibly (no deadlock between first render and initial measurement). The button must be present in the DOM on first render so it can be measured, and it must become visible with a valid initial position without requiring any user interaction.",
       "reqIds": [
         "REQ-1"
       ],
       "version": 1
     },
     {
-      "id": "feature-ensure-resize-orientation-changes-cannot-cause-the-no-button-to-disappear-by-re-clamping-against-the-correct-bounds-and-correcting-the-current-position-if-it-becomes-invalid",
-      "title": "Ensure resize/orientation changes cannot cause the \"No\" button to disappear by re-clamping against the correct bounds and correcting the current position if it becomes invalid.",
+      "id": "feature-restrict-the-evasive-no-button-movement-to-a-centered-zone-of-the-screen-a-fixed-region-centered-in-the-viewport-and-ensure-all-random-positions-and-clamping-are-computed-against-that-zone-rather-than-the-current-buttons-row-container-the-no-button-must-move-around-within-that-central-zone-only",
+      "title": "Restrict the evasive \"NO\" button movement to a centered zone of the screen (a fixed region centered in the viewport), and ensure all random positions and clamping are computed against that zone rather than the current buttons row/container. The \"NO\" button must move around within that central zone only.",
       "reqIds": [
         "REQ-2"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-make-the-evasive-no-button-unclickable-user-clicks-taps-on-the-no-button-must-not-trigger-any-click-action-no-navigation-no-selection-no-focus-based-activation-the-evasive-behavior-should-still-work-i-e-the-button-can-still-move-away-based-on-pointer-proximity-but-the-user-must-not-be-able-to-successfully-click-it",
+      "title": "Make the evasive \"NO\" button unclickable: user clicks/taps on the \"NO\" button must not trigger any click action (no navigation, no selection, no focus-based activation). The evasive behavior should still work (i.e., the button can still move away based on pointer proximity), but the user must not be able to successfully click it.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-user-facing-text-for-the-no-button-is-consistently-displayed-in-english-and-matches-the-requested-label-casing-no",
+      "title": "Ensure user-facing text for the \"NO\" button is consistently displayed in English and matches the requested label casing (\"NO\").",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
     }
   ],
-  "new_feature_requests": [],
-  "projectName": "Fix evasive 'No' button not visible on screen",
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Make the \"NO\" button visible and constrain it to move only within a central screen zone while remaining unclickable",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Fix NO button visibility and constrain evasive movement to a central zone while preventing clicks",
   "clarification_mode": "instant",
   "clarification_rounds": 0
 }
