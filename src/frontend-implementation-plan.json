@@ -1,0 +1,44 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Keep evasive 'No' button visible and correctly bounded",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Align the \"No\" button measurement/clamping container with its actual CSS positioning context so it stays visible on-screen.",
+      "acceptanceCriteria": [
+        "On initial page load, the \"No\" button is visible without requiring any mouse movement or tapping.",
+        "After any evasive movement (hover proximity, click/tap attempts), the \"No\" button remains fully within the visible screen area.",
+        "The button’s measured/clamped coordinate space matches its actual positioning context (i.e., the same container/viewport basis is used for both measurement and CSS left/top)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Fix the container mismatch by introducing a dedicated bounds/positioning container ref (e.g., the buttons wrapper), using that same element for: (1) CSS positioning context (relative parent for the absolute \"No\" button) and (2) measureElements + mouse coordinate calculations. Also switch initial positioning to run in a pre-paint effect (useLayoutEffect) so the button never renders at the default off-screen-ish (0,0 with translate) state."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Re-clamp and correct the \"No\" button position on resize/orientation changes so it cannot become invalid or disappear.",
+      "acceptanceCriteria": [
+        "Rotating a phone (portrait <-> landscape) keeps the \"No\" button visible.",
+        "Resizing the browser window keeps the \"No\" button visible and within bounds.",
+        "If the viewport becomes too small for the current position, the button is moved to a valid visible position rather than remaining off-screen."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/evasiveNoButton.ts",
+          "operation": "modify",
+          "description": "Harden clampPosition to handle degenerate cases where the container is too small for the button + padding (min bounds exceed max bounds). In these cases, return a safe visible position (e.g., container center) consistent with the translate(-50%, -50%) coordinate model."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Ensure resize/orientation re-clamping uses the corrected bounds container ref (same as positioning context). When re-clamping yields a different position (or the current position is invalid after bounds change), update state to the corrected visible position so the button cannot remain off-screen after a resize/orientation change."
+        }
+      ]
+    }
+  ]
+}

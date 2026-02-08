@@ -1,2 +1,3 @@
-# romantic-pastel-valentine-proposal-page-with-fixed-yes-button-and-evasive-no-but
-Exported from Caffeine project: Fix evasive 'No' button not visible on screen
+## 
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

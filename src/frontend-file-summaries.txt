@@ -1,0 +1,11 @@
+{
+  "frontend/src/lib/utils.ts": "Utility function for merging Tailwind CSS classes using clsx and tailwind-merge.",
+  "frontend/src/components/ui/button.tsx": "Shadcn/ui Button component with multiple variants (default, destructive, outline, secondary, ghost, link) and sizes using class-variance-authority.",
+  "frontend/src/App.tsx": "Main Valentine's proposal page with a prominent question, a fixed \"YES!!!!\" button, and an evasive \"no\" button that moves away when the cursor approaches while staying fully within the buttons container bounds using measured dimensions, clamping logic, and useLayoutEffect for immediate visible positioning on initial render.",
+  "frontend/index.css": "Global styles with romantic pastel OKLCH color system (rose, pink, peach tones) for both light and dark modes, plus custom gradient and animation utilities.",
+  "frontend/tailwind.config.js": "Tailwind configuration extended with romantic pastel color palette (rose, pink, peach), custom border radius, Inter font family, and animation keyframes.",
+  "frontend/src/main.tsx": "Application entry point that sets up React Query and Internet Identity providers, then renders the main App component with correct CSS import path.",
+  "frontend/src/index.css": "Global styles with romantic pastel OKLCH color system (rose, pink, peach tones) for both light and dark modes, plus custom gradient and animation utilities.",
+  "frontend/src/lib/evasiveNoButton.ts": "Utility functions for positioning an evasive button within container bounds with center-based transform translate(-50%, -50%), including hardened clamping that handles degenerate cases where container is too small by returning center position, plus random position generation and element measurement helpers.",
+  "frontend/src/hooks/useReclampOnResize.ts": "React hook that listens for window resize and orientation changes with debouncing, invoking a callback to re-clamp button positions when viewport dimensions change."
+}

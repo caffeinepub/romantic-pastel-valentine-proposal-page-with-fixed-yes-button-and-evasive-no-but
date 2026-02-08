@@ -1,0 +1,17 @@
+{
+  "backend/main.mo": "Minimal Motoko canister defining an empty actor.",
+  "feature_evidence.json": "Feature evidence report listing two UI behavior fixes tied to specific frontend files.",
+  "frontend-file-summaries.txt": "Text file mapping frontend file paths to short functional summaries for build reference.",
+  "frontend/index.css": "Global Tailwind styles defining a pastel light/dark theme, gradients, and animations.",
+  "frontend/index.html": "HTML entry point mounting the React app and loading main.tsx.",
+  "frontend/src/App.tsx": "React component rendering the proposal UI and managing the evasive \"No\" button's movement and clamping logic.",
+  "frontend/src/hooks/useActor.ts": "Hook creating and caching an authenticated or anonymous backend actor and invalidating dependent queries on change.",
+  "frontend/src/hooks/useInternetIdentity.ts": "Internet Identity auth provider and hook handling identity loading, login, logout, and status tracking.",
+  "frontend/src/hooks/useReclampOnResize.ts": "Hook listening for resize/orientation changes and debouncing a callback to re-clamp positions.",
+  "frontend/src/index.css": "Duplicate of global Tailwind theme styles including pastel variables, gradients, and animations.",
+  "frontend/src/lib/evasiveNoButton.ts": "Provides utilities to clamp or randomize button positions within container bounds and measure element dimensions.",
+  "frontend/src/lib/utils.ts": "Exports a helper to merge Tailwind and clsx class names.",
+  "frontend/src/main.tsx": "Bootstraps the React app with React Query and Internet Identity providers.",
+  "frontend/tailwind.config.js": "Configures Tailwind with custom colors, container settings, plugins, and theme extensions.",
+  "project_state.json": "Describes project state and requirements for fixing the evasive 'No' button visibility issue."
+}

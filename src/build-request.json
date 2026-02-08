@@ -1,0 +1,55 @@
+{
+  "kind": "build_request",
+  "title": "Fix evasive 'No' button not visible on screen",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Fix the evasive \"No\" button positioning so it is always visible within the screen and does not end up off-screen due to a mismatch between the element used for measuring/clamping and the element used as the CSS positioning context.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "the no button is not visible in the screen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "On initial page load, the \"No\" button is visible without requiring any mouse movement or tapping.",
+        "After any evasive movement (hover proximity, click/tap attempts), the \"No\" button remains fully within the visible screen area.",
+        "The button’s measured/clamped coordinate space matches its actual positioning context (i.e., the same container/viewport basis is used for both measurement and CSS left/top)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Ensure resize/orientation changes cannot cause the \"No\" button to disappear by re-clamping against the correct bounds and correcting the current position if it becomes invalid.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "the no button is not visible in the screen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Rotating a phone (portrait <-> landscape) keeps the \"No\" button visible.",
+        "Resizing the browser window keeps the \"No\" button visible and within bounds.",
+        "If the viewport becomes too small for the current position, the button is moved to a valid visible position rather than remaining off-screen."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not edit files under frontend/src/components/ui (read-only).",
+    "Do not modify immutable hook files listed in SYSTEM_CONTEXT (compose them instead of editing)."
+  ],
+  "nonGoals": [
+    "Do not change backend canister logic (no backend changes required).",
+    "Do not add new visual effects (sparkles/hearts/confetti behavior changes) beyond what is required to make the \"No\" button visible and correctly bounded."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

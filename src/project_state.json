@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "New project",
+  "architectural_notes": [
+    "Constrain the moving \"No\" button to remain fully within the viewport/container so it stays visible (account for button width/height and responsive resizing)."
+  ],
+  "known_issues": [
+    "\"No\" button can move off-screen / become not visible."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-fix-the-evasive-no-button-positioning-so-it-is-always-visible-within-the-screen-and-does-not-end-up-off-screen-due-to-a-mismatch-between-the-element-used-for-measuring-clamping-and-the-element-used-as-the-css-positioning-context",
+      "title": "Fix the evasive \"No\" button positioning so it is always visible within the screen and does not end up off-screen due to a mismatch between the element used for measuring/clamping and the element used as the CSS positioning context.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-resize-orientation-changes-cannot-cause-the-no-button-to-disappear-by-re-clamping-against-the-correct-bounds-and-correcting-the-current-position-if-it-becomes-invalid",
+      "title": "Ensure resize/orientation changes cannot cause the \"No\" button to disappear by re-clamping against the correct bounds and correcting the current position if it becomes invalid.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [],
+  "projectName": "Fix evasive 'No' button not visible on screen",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}
